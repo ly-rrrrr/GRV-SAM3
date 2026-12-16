@@ -1,0 +1,15 @@
+# Verifier training: Ref-YouTube-VOS train split.
+# Expressions are enumerated from <data_root>/<split>/meta_expressions.json; candidates come from the
+# cache of grv_sam3.pools.verify_cache.
+
+model:
+  mllm_path: pretrained/Qwen3-VL-4B-Instruct
+
+pipeline:
+  num_tube_frames: 8
+  dtype: bfloat16
+
+dataset:
+  name: refytvos
+  data_root: data/video_datas/Ref-Youtube-VOS
+  split: train

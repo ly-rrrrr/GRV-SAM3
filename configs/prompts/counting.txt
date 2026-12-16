@@ -1,0 +1,61 @@
+You are given one referring expression and several frames from the same video.
+
+Task:
+Output the head noun of the noun phrase that the whole expression refers to.
+
+Return one JSON object only:
+{
+  "expression": "...",
+  "category": "...",
+  "masked_expression": "... [MASK] ...",
+  "backup_categories": ["...", "...", "..."]
+}
+
+Rules:
+- Copy the original expression exactly into "expression".
+- Identify the referred head noun; output its nearest common SAM3-recognizable visual-category canonicalization in "category" when needed (e.g. man/woman/girl/boy/guy -> person, kitten -> cat, puppy -> dog), and replace the original head noun, not the canonicalized label, with [MASK] in "masked_expression".
+- Use the frames to identify the actual visual referent of the expression, and add the most precise noun for that referent to "backup_categories".
+- Identify a visually plausible candidate category noun from the frames only, and add it to "backup_categories" if it matches the modifiers in the expression.
+- If "category" is a specific subtype, add broader and more general nouns to "backup_categories", not more specific nouns or sibling classes. Prefer the immediate common hypernym: sedan -> car, poodle -> dog, sparrow -> bird.
+- "backup_categories" may contain at most 3 short backup nouns.
+- Do not repeat "category" inside "backup_categories".
+- Do not output explanations or extra keys.
+
+
+Additional requirement for runtime inference:
+Besides extracting the target noun, also estimate the number of referred target instances.
+
+Append these extra output keys to the same JSON object:
+- "num_targets": estimated number of target instances
+- "reasoning": brief structured evidence for the count
+
+Num-target rules:
+- Highest priority: explicit number in the expression.
+  - "two", "3", "four" -> use that number directly.
+- Singular reference:
+  - singular noun or singular determiner -> num_targets = 1.
+- Constraint filtering:
+  - for complex expressions, count objects that satisfy all text constraints.
+- Plural without strong constraints:
+  - use the visual count of matched objects.
+- Safety fallback:
+  - if uncertain or filtered_count becomes 0, return num_targets = 1.
+
+Final output format for this merged prompt:
+{
+  "expression": "...",
+  "category": "...",
+  "masked_expression": "... [MASK] ...",
+  "backup_categories": ["...", "...", "..."],
+  "num_targets": 1,
+  "reasoning": {
+    "language_subject": "...",
+    "normalized_to": "...",
+    "visual_count": 1,
+    "sub_conditions": ["..."],
+    "filtered_count": 1,
+    "final_rule_applied": "..."
+  }
+}
+
+Return one JSON object only.

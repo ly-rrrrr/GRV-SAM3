@@ -1,0 +1,20 @@
+# Tested with Python 3.11 and CUDA 12.x.
+torch==2.8.0
+torchvision
+transformers==4.57.1
+peft==0.18.0
+accelerate
+safetensors
+numpy
+opencv-python
+pillow
+pycocotools
+pyyaml
+scipy
+tqdm
+matplotlib
+qwen-vl-utils
+scikit-image
+huggingface_hub>=0.34
+gdown
+# SAM3-DMS (vendored): pip install -e third_party/SAM3-DMS

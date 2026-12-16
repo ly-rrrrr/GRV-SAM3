@@ -1,0 +1,34 @@
+# GRV-SAM3 inference (Recall + Verify). Paths are relative to the repository root.
+#   concept_extraction: counting prompt (number of targets) on the frozen backbone, 3 evenly spaced frames;
+#                       the concept word itself comes from Ground (--categories)
+#   sam3_recall:        SAM3-DMS concept recall, top-24 instances recalled, top-7 kept
+#   discrimination:     Verify = yes/no score on 4 frames per candidate tube, shown as separate images
+model:
+  model_type: qwen3
+  base_mllm_path: pretrained/Qwen3-VL-4B-Instruct
+  mllm_adapter_path: pretrained/GRV-SAM3/verify
+  mllm_path: pretrained/Qwen3-VL-4B-Instruct
+  sam3_checkpoint: pretrained/sam3/sam3.pt
+pipeline:
+  num_tube_frames: 4
+concept_extraction:
+  category_prompt_path: configs/prompts/counting.txt
+  num_frames: 3
+sam3_recall:
+  backend: dms
+  dms_repo: third_party/SAM3-DMS
+  gpus_to_use: [0]
+  candidate_recall_top_k: 24
+  candidate_keep_top_k: 7
+  max_frame_num_to_track: null
+  # Long videos: stream frames and keep video / outputs on the CPU.
+  async_loading_frames: true
+  offload_video_to_cpu: true
+  offload_output_to_cpu_for_eval: true
+  trim_past_non_cond_mem_for_eval: false
+  video_loader_type: cv2
+visual_tube:
+  sampling_strategy: uniform
+  visualization_style: mask
+discrimination:
+  prompt_type: yesno_images

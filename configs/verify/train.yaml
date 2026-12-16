@@ -1,0 +1,113 @@
+# Verifier training recipe (joint MeViS / DAVIS17 / Ref-YouTube-VOS / ReVOS caches).
+# `python -m grv_sam3.pools.verify_config` copies the model / train blocks into work/verify/train.yaml and
+# fills in the cache paths; the data block below shows the layout it writes.
+base_config: configs/verify/base_mevis.yaml
+seed: 42
+model:
+  attn_loss_weight: 0.3
+  attn_loss_layer: -1
+  attn_loss_eps: 1e-6
+  freeze_visual_encoder: true
+  attn_implementation: sdpa
+  loss_type: feature
+  align_tau: 1.0
+  align_similarity: cosine
+  score_type: prob
+  mask_context_alpha: 0.8
+  context_mode: full
+  listwise_tau: 1.0
+  listwise_neg_policy: threshold
+  listwise_force_pos: true
+  hard_neg_weight: 0.3
+  hard_neg_margin: 0.1
+  hard_neg_pos_strategy: max
+  debug_logits: false
+  debug_logits_topk: 5
+  device_map: null
+  max_memory: null
+  offload_folder: null
+  offload_state_dict: true
+  low_cpu_mem_usage: true
+  lora:
+    r: 16
+    alpha: 32
+    dropout: 0.05
+    target_modules:
+    - q_proj
+    - k_proj
+    - v_proj
+    - o_proj
+    - gate_proj
+    - up_proj
+    - down_proj
+train:
+  epochs: 1
+  batch_size: 1
+  lr: 1e-5
+  weight_decay: 0.0
+  grad_accum: 1
+  num_workers: 0
+  max_steps: -1
+  log_every: 10
+  save_every: 500
+  output_dir: work/verify/ckpt
+  save_merged: false
+  merged_output_dir: work/verify/merged
+data:
+  split: train
+  num_frames: 4
+  pos_iou: 0.5
+  neg_iou: 0.1
+  listwise_max_candidates: 64
+  max_videos: null
+  max_expressions: null
+  datasets:
+  - name: mevis
+    base_config: configs/verify/base_mevis.yaml
+    offline_cache_root: work/verify/cache/mevis/train_root
+    repeats: 1
+    pos_iou: 0.2
+    neg_iou: 0.05
+    listwise_neg_policy: threshold
+    hard_neg_weight: 0.15
+    hard_neg_margin: 0.1
+    hard_neg_pos_strategy: mean
+  - name: davis17
+    base_config: configs/verify/base_davis17.yaml
+    offline_cache_root: work/verify/cache/davis17/train_root
+    repeats: 1
+    pos_iou: 0.5
+    neg_iou: 0.1
+    listwise_neg_policy: all
+    hard_neg_weight: 0.3
+    hard_neg_margin: 0.1
+    hard_neg_pos_strategy: max
+  - name: refytvos
+    base_config: configs/verify/base_refytvos.yaml
+    offline_cache_root: work/verify/cache/refytvos/train_root
+    repeats: 1
+    pos_iou: 0.5
+    neg_iou: 0.1
+    listwise_neg_policy: all
+    hard_neg_weight: 0.3
+    hard_neg_margin: 0.1
+    hard_neg_pos_strategy: max
+  - name: revos
+    base_config: configs/verify/base_revos.yaml
+    offline_cache_root: work/verify/cache/revos/train_root
+    repeats: 1
+    pos_iou: 0.5
+    neg_iou: 0.1
+    listwise_neg_policy: all
+    hard_neg_weight: 0.3
+    hard_neg_margin: 0.1
+    hard_neg_pos_strategy: max
+debug:
+  enable: false
+video_sampling:
+  expressions_per_visit: 5
+  repeats:
+    mevis: 4
+    davis17: 4
+    refytvos: 4
+    revos: 10

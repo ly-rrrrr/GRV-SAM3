@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+
+# Data, weights and run outputs (never committed)
+/data/
+/pretrained/
+/outputs/
+/work/
+*.log
+*.zip
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.bin
+*.npz
+
+# Secrets
+.env
+*.env
